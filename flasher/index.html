@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Z4DCube MorseCode 2.5 · Web Flasher</title>
+<style>
+  :root{
+    --bg:#060a09; --bg2:#0b1311; --card:#0f1a17; --line:#1d2e29; --text:#e8f3ee; --mute:#8aa399;
+    --g:#19ff7a; --g2:#0fcf63; --cy:#3de0ff; --warn:#ffb020; --bad:#ff5d5d;
+    --r:18px; --shadow:0 18px 50px rgba(0,0,0,.45);
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--cy)} code,pre{font-family:var(--mono)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* ---------- hero ---------- */
+  header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+    background:radial-gradient(900px 420px at 80% -10%,rgba(25,255,122,.16),transparent 60%),
+               radial-gradient(700px 380px at 0% 110%,rgba(61,224,255,.10),transparent 60%),var(--bg)}
+  #rain{position:absolute;inset:0;width:100%;height:100%;opacity:.38;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.18),#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.18),#000 62%)}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding-top:58px;padding-bottom:58px}
+  .badge{display:inline-flex;gap:8px;align-items:center;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--g);border:1px solid rgba(25,255,122,.35);background:rgba(25,255,122,.07);padding:6px 12px;border-radius:999px}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+  h1{font-size:clamp(38px,6vw,66px);line-height:1.02;margin:18px 0 14px;letter-spacing:-.03em}
+  h1 span{background:linear-gradient(90deg,var(--g),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--mute);font-size:18px;max-width:520px;margin:0 0 26px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{appearance:none;border:0;cursor:pointer;font:700 16px var(--sans);color:#03130a;padding:14px 24px;border-radius:999px;
+    background:linear-gradient(180deg,var(--g),var(--g2));box-shadow:0 8px 26px rgba(25,255,122,.32),inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .15s,box-shadow .15s,filter .15s;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(25,255,122,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn:disabled{filter:grayscale(1) brightness(.55);cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--g);box-shadow:0 0 0 3px rgba(25,255,122,.12)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .chip{font-size:13px;color:var(--mute);border:1px solid var(--line);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.02)}
+
+  /* launcher mock */
+  .phone{justify-self:center;width:min(100%,340px);aspect-ratio:4/3.1;border-radius:22px;padding:10px;
+    background:linear-gradient(160deg,#1b2a26,#0b1311);border:1px solid #274038;box-shadow:var(--shadow),0 0 60px rgba(25,255,122,.12);transform:rotate(-2deg)}
+  .screen{position:relative;height:100%;border-radius:14px;overflow:hidden;background:#000;border:1px solid #14201c}
+  .screen canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+  .bar{position:relative;display:flex;justify-content:space-between;font:600 11px var(--mono);color:#cfe;padding:5px 9px;background:rgba(8,16,14,.85)}
+  .grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;padding:10px 10px 6px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:4px;font:10px var(--sans);color:#bfd;text-shadow:0 1px 3px #000}
+  .ico{width:100%;max-width:54px;aspect-ratio:1;border-radius:22%;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+  .ico svg{width:62%;height:62%} .app.sel .ico{outline:2px solid #fff;outline-offset:2px}
+  .ico b{font:700 20px var(--sans);color:#fff}
+
+  /* ---------- sections ---------- */
+  section{padding:54px 0 8px}
+  .step{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--mono);color:#03130a;background:linear-gradient(180deg,var(--g),var(--g2));box-shadow:0 0 0 5px rgba(25,255,122,.12)}
+  h2{margin:0;font-size:26px;letter-spacing:-.01em} .sub{color:var(--mute);margin:0 0 22px}
+
+  .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:14px}
+  .dev{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);
+    background:var(--card);border:1px solid var(--line);transition:transform .18s,border-color .18s,box-shadow .18s;position:relative}
+  .dev:hover{transform:translateY(-4px);border-color:#2d4a41}
+  .dev:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+  .dev[aria-checked=true]{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 14px 40px rgba(25,255,122,.16);background:linear-gradient(180deg,#112620,var(--card))}
+  .dev svg{width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+  .shell{fill:#17231f;stroke:#2c443c;stroke-width:1.5} .glass{fill:#03060a;stroke:#10201a} .port{fill:#2c443c} .key{fill:#233630} .ball{fill:#2c443c;stroke:#3c5a50}
+  .dev h3{margin:2px 0 0;font-size:18px} .dev p{margin:0;color:var(--mute);font-size:14px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:6px;background:#12231e;color:#9fe;border:1px solid #1d3a31}
+  .state{position:absolute;top:12px;right:12px;font:700 11px var(--mono);padding:4px 9px;border-radius:999px;letter-spacing:.03em}
+  .state.ok{color:#03130a;background:var(--g)} .state.no{color:#ffd9d9;background:#4a1f1f;border:1px solid #7a2c2c}
+  .state.exp{color:#2a1a00;background:var(--warn)} .state.unk{color:var(--mute);background:#18221f}
+
+  .panel{margin-top:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:22px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+  .panel h3{margin:0 0 4px;font-size:20px} .panel p{margin:4px 0;color:var(--mute)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+  .big{font-size:18px;padding:18px 34px;white-space:nowrap}
+  .tip{margin-top:12px;padding:12px 14px;border-radius:12px;background:#0d1c18;border:1px dashed #234a3d;color:#bfe9d7;font-size:14px}
+  .warn,.err{margin:16px 0 0;padding:13px 16px;border-radius:12px;font-size:15px}
+  .warn{background:#2a2108;border:1px solid #5b4710;color:#ffe2a0} .err{background:#2a1010;border:1px solid #6b2a2a;color:#ffc8c8}
+  [hidden]{display:none!important}
+
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .f{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+  .f h4{margin:0 0 6px;font-size:16px} .f p{margin:0;color:var(--mute);font-size:14px}
+  .f .e{font-size:22px;margin-bottom:8px;display:block}
+  pre{background:#050908;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;color:#c8f5de;font-size:13px;line-height:1.6}
+  details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 18px;margin:10px 0}
+  summary{cursor:pointer;padding:12px 0;font-weight:600} details p,details li{color:var(--mute);font-size:15px}
+  footer{margin-top:54px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--mute);font-size:14px}
+  kbd{font:12px var(--mono);background:#14231f;border:1px solid #2a4137;border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:#cfe}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.panel{grid-template-columns:1fr}.phone{transform:none}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  .phone{aspect-ratio:auto;padding:12px}.np{background:#000;border-radius:14px;padding:16px;font:13px var(--mono)}
+  .disc{width:130px;aspect-ratio:1;margin:8px auto 14px;border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#1d2e29 4px);border:18px solid #0b1311;box-shadow:0 0 0 3px #1e90ff;animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(1turn)}} .line{height:5px;background:#1d2e29;border-radius:5px;margin:12px 0}.line i{display:block;width:45%;height:100%;background:#1e90ff;border-radius:5px}
+  .dev img{width:100%;aspect-ratio:120/92;object-fit:contain}.buy{display:block;margin-top:auto;text-align:center;padding:8px;border-radius:999px;border:1px solid var(--g);color:var(--g);text-decoration:none;font-weight:700}
+  .item{display:flex;flex-direction:column;gap:8px}.item .dev{flex:1}
+  @media(prefers-reduced-motion:reduce){.disc{animation:none}}
+</style></head><body>
+
+<header class="hero"><canvas id="rain" aria-hidden="true"></canvas><div class="wrap">
+  <div><span class="badge"><i></i> Web Flasher · Version 2.5</span>
+    <h1>Flash <span>Z4DCube MorseCode</span><br>from your browser</h1>
+    <p class="lead">Morse code keyer, decoder, player and Koch trainer for pocket computers and touch screens. By Zoom4Develop Lab.</p>
+    <div class="cta"><a class="btn" href="#flash">⚡ Start flashing</a><a class="btn ghost" href="https://paypal.me/zoom4display" target="_blank" rel="noopener">💚 Support</a></div>
+    <div class="chips"><span class="chip">Keyer · Decoder · Trainer</span><span class="chip">Chrome / Edge</span><span class="chip">4 devices</span></div></div>
+  <div class="phone" aria-hidden="true"><div class="np"><div>Z4DCube MorseCode</div><div class="disc"></div><div>CQ CQ DE Z4D K</div><div class="line"><i></i></div><div style="text-align:center">· − · − · &nbsp; 18 WPM</div></div></div>
+</div></header>
+<main class="wrap">
+<section id="flash">
+  <div class="step"><span class="num">1</span><h2>Choose your device</h2></div>
+  <p class="sub">A green badge means the firmware is built. Run <code>BUILD_WINDOWS.bat</code> to build one. No board yet? Use “Buy device”.</p>
+  <div class="devices" id="devices"></div>
+  <div class="step" style="margin-top:44px"><span class="num">2</span><h2>Connect &amp; flash</h2></div>
+  <p class="sub">Plug in a USB <b>data</b> cable, press the button and pick the serial port.</p>
+  <div id="bannerFile" class="err" hidden>Opened as a file. Close this tab and double-click <b>FLASHER.bat</b>.</div>
+  <div id="bannerBrowser" class="warn" hidden>Use <b>Google Chrome</b> or <b>Microsoft Edge</b> on a desktop computer.</div>
+  <div class="panel"><div><h3 id="pName">–</h3><p id="pDesc">Select a device above.</p><div class="tip" id="pTip" hidden></div></div>
+    <div><esp-web-install-button id="installer"><button slot="activate" class="btn big" id="flashBtn" disabled>⚡ Install Z4DCube MorseCode</button>
+      <span slot="unsupported">Use Chrome or Edge on desktop.</span><span slot="not-allowed">Open from http://localhost (FLASHER.bat).</span></esp-web-install-button></div></div>
+</section>
+<section><div class="step"><span class="num">3</span><h2>Use it</h2></div>
+  <p class="sub">No SD card needed. Set your callsign in Settings, or over USB serial: <code>CALL N0CALL</code>, <code>WPM 20</code>, <code>HELP</code>.</p>
+  <div class="features">
+    <div class="f"><span class="e">💿</span><h4>Keyer &amp; decoder</h4><p>Iambic A/B or straight key, live decoding, prosigns.</p></div>
+    <div class="f"><span class="e">🎨</span><h4>Koch trainer</h4><p>40 lessons: listen, copy, then key it back with scoring.</p></div>
+    <div class="f"><span class="e">🔀</span><h4>Player</h4><p>Message memories, random groups, beacon repeat, Farnsworth.</p></div>
+  </div></section>
+</main>
+<footer><div class="wrap"><b>Z4DCube MorseCode · Version 2.5 (By Zoom4Develop Lab)</b><br>
+  ✉ <a href="mailto:z4dlabs@gmail.com">z4dlabs@gmail.com</a> · ▶ <a href="https://youtube.com/@zoom4develop" target="_blank" rel="noopener">@zoom4develop</a> ·
+  📝 <a href="https://www.zoom4develop.com" target="_blank" rel="noopener">www.zoom4develop.com</a> · 💚 <a href="https://paypal.me/zoom4display" target="_blank" rel="noopener">Support</a><br>
+  <small>Flashing uses ESP Web Tools (Apache-2.0), bundled in lib/.</small></div></footer>
+<script type="module" src="lib/esp-web-tools/install-button.js"></script>
+<script src="devices.js"></script>
+<script>
+(() => {
+  const PAL = ['#4285f4','#ea4335','#fba005','#34a853','#ab47bc','#00acc1','#ff7043','#5c6bc0'];
+
+  /* ---------- tiny SVG helpers for device art ---------- */
+  const mini = (x,y,w,h,c,r) => { let o='',cw=w/c,ch=h/r,s=Math.min(cw,ch)*.62;
+    for(let j=0;j<r;j++)for(let i=0;i<c;i++){const k=(j*c+i)%8;
+      o+=`<rect x="${(x+i*cw+(cw-s)/2).toFixed(1)}" y="${(y+j*ch+(ch-s)/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="${(s*.26).toFixed(1)}" fill="${PAL[k]}"/>`;}
+    return o; };
+  const keys = (x,y,c,r,w,h,g) => { let o=''; for(let j=0;j<r;j++)for(let i=0;i<c;i++)
+      o+=`<rect class="key" x="${x+i*(w+g)}" y="${y+j*(h+g)}" width="${w}" height="${h}" rx="1.5"/>`; return o; };
+  const ART = {
+    cyd:`<svg viewBox="0 0 120 92"><rect class="shell" x="8" y="5" width="104" height="76" rx="9"/><rect class="glass" x="15" y="11" width="90" height="64" rx="4"/>${mini(18,14,84,58,4,3)}<rect class="port" x="47" y="81" width="26" height="8" rx="2"/></svg>`,
+    cardputer:`<svg viewBox="0 0 120 92"><rect class="shell" x="12" y="8" width="96" height="76" rx="9"/><rect class="glass" x="20" y="14" width="80" height="30" rx="3"/>${mini(22,16,76,26,4,2)}${keys(21,50,10,3,6.6,6.6,1.6)}</svg>`,
+    tdeck:`<svg viewBox="0 0 120 92"><rect class="shell" x="6" y="8" width="108" height="76" rx="9"/><rect class="glass" x="14" y="13" width="92" height="38" rx="3"/>${mini(16,15,88,34,4,3)}${keys(14,56,10,3,7.2,5.6,1.4)}<circle class="ball" cx="60" cy="78" r="3.2"/></svg>`,
+    stick:`<svg viewBox="0 0 120 92"><rect class="shell" x="22" y="20" width="76" height="52" rx="9"/><rect class="glass" x="28" y="26" width="64" height="40" rx="3"/>${mini(30,28,60,36,4,2)}<rect class="key" x="98" y="30" width="4" height="10" rx="2"/><rect class="key" x="98" y="50" width="4" height="10" rx="2"/></svg>`,
+    tab5:`<svg viewBox="0 0 120 92"><rect class="shell" x="3" y="8" width="114" height="76" rx="8"/><rect class="glass" x="9" y="13" width="102" height="66" rx="3"/>${mini(12,15,96,62,6,3)}</svg>`
+  };
+  const $ = id => document.getElementById(id);
+  $('bannerFile').hidden = location.protocol !== 'file:';
+  $('bannerBrowser').hidden = !!navigator.serial;
+  let chosen;
+  const cards = DEVICES.map(d => {
+    const item = document.createElement('div'); item.className = 'item';
+    item.innerHTML = `<button class="dev" aria-pressed="false"><span class="state unk">…</span>${d.image ? `<img src="${d.image}" alt="">` : ART[d.art]}<h3></h3><p></p><div class="tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></button><a class="buy" target="_blank" rel="noopener">🛒 Buy device</a>`;
+    const b = item.querySelector('.dev'), st = item.querySelector('.state');
+    item.querySelector('h3').textContent = d.name; item.querySelector('p').textContent = d.desc;
+    item.querySelector('.buy').href = d.buy;
+    const set = ok => { d.ok = ok; st.className = 'state ' + (ok ? 'ok' : 'no'); st.textContent = ok ? 'READY' : 'NOT BUILT'; if (chosen === d) select(d, b); };
+    fetch(`firmware/Z4DCubeMorse_${d.id}.bin`, {method:'HEAD', cache:'no-store'}).then(r => set(r.ok), () => set(false));
+    b.onclick = () => select(d, b);
+    $('devices').append(item);
+    return b;
+  });
+  function select(d, b) {
+    chosen = d;
+    cards.forEach(c => { c.setAttribute('aria-checked', c === b); c.setAttribute('aria-pressed', c === b); });
+    $('pName').textContent = d.name; $('pDesc').textContent = d.desc;
+    $('pTip').textContent = d.tip; $('pTip').hidden = false;
+    $('installer').setAttribute('manifest', `manifest_${d.id}.json`);
+    $('flashBtn').disabled = !d.ok;
+  }
+  const cv = $('rain'), x = cv.getContext('2d'); let drops = [];
+  const size = () => { cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; drops = Array.from({length: Math.ceil(cv.width / 16)}, () => Math.random() * cv.height); };
+  size(); addEventListener('resize', size);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => {
+    x.fillStyle = 'rgba(6,10,9,.18)'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#19ff7a'; x.font = '14px monospace';
+    drops.forEach((y, i) => { x.fillText('♪♫01Z4D'[Math.random() * 7 | 0], i * 16, y); drops[i] = y > cv.height && Math.random() > .97 ? 0 : y + 16; });
+  }, 70);
+})();
+</script></body></html>

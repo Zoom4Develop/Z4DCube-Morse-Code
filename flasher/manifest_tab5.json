@@ -1,0 +1,1 @@
+{"name":"Z4DCube MorseCode","version":"2.5","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32-P4","parts":[{"path":"firmware/Z4DCubeMorse_tab5.bin","offset":0}]}]}

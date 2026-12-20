@@ -1,0 +1,6 @@
+#pragma once
+// QR code for https://paypal.me/zoom4display  (decoded from qr-code.jpg, 25x25 modules)
+#include <stdint.h>
+#define QR_N 25
+// one uint32 per row, MSB = left-most module, 1 = dark
+static const uint32_t QR_ROWS[QR_N] = {0x1FC877F,0x1057C41,0x174A15D,0x175965D,0x174D55D,0x1054841,0x1FD557F,0x6800,0x1F78EAA,0xF9F7B1,0x1E58CD4,0x99AD80,0x1D78B7B,0x1909270,0x14D7ED6,0x17BE903,0x1741FF9,0x10711,0x1FD5F57,0x1042B18,0x175DFF8,0x1758553,0x1758CD5,0x10538FA,0x1FD4787};
