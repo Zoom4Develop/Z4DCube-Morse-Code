@@ -1,5 +1,5 @@
 # Z4DCube MorseCode  V 2.5
-Morse keyer / decoder / player / Koch trainer. Same project layout, boards and build style as Z4DCube Player.
+Morse keyer / decoder / player / Koch trainer. Same project layout, boards.
 
 ## Build (Windows)
 Double-click `BUILD_WINDOWS.bat` and press 1-5:
